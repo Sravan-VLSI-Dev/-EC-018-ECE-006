@@ -28,15 +28,21 @@ Both members must contribute from their own GitHub accounts and be able to expla
 
 The official assignment defines seven business rules (BR-01–BR-07) and five mandatory edge cases (E1–E5). These are the acceptance baseline. Extra implementation decisions are recorded separately in `docs/decision-log.md`; they are not additional organiser-defined business rules.
 
-## Project status
+## Project status — 24 December 2026
 
 - [x] Complete assignment email reviewed as the authoritative brief
 - [x] Seven official business rules and five mandatory edge cases identified
-- [x] Design and decision log being aligned to the assignment
-- [ ] Official Week 2 sample input and visible expected outputs received
-- [ ] Core implementation and automated tests
-- [ ] Exact-output comparison against visible expected outputs
+- [x] Design document and decision log aligned to the assignment
+- [x] Voucher/session domain models and accounting helpers implemented
+- [x] Timestamp-ordered event engine implemented
+- [x] Automated core tests reported passing (16 tests; rerun before final submission)
+- [ ] Official Week 2 sample input and visible expected outputs obtained
+- [ ] Input parser and command-file validation implemented against the official format
+- [ ] Exact session-log and end-of-day report formatting implemented
+- [ ] Byte-for-byte comparison against the 40 visible expected voucher outputs
 - [ ] Final PDF, five-minute demo and repository audit
+
+The core engine is available on branch `feature/core-accounting` and is under review in PR #2. It has not yet been merged into the default branch.
 
 ## Input/output contract
 
