@@ -9,7 +9,7 @@ from __future__ import annotations
 import heapq
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_CEILING
 from enum import Enum
 from itertools import count
 from typing import Iterable
@@ -97,6 +97,9 @@ class VoucherEngine:
         if session.status is SessionStatus.CLOSED: return
         voucher = self.vouchers[session.voucher_id]
         self._settle_before_session_change(voucher, at)
+        if voucher.voucher_type.kind is VoucherKind.TIME:
+            seconds = Decimal(str((at - session.login_at).total_seconds()))
+            session.charged_minutes = int((seconds / Decimal("60")).to_integral_value(rounding=ROUND_CEILING))
         session.close(at, reason)
         self.logs.append(LogEntry(at, "LOGOUT", session.voucher_id, session.mac_address, reason))
         if voucher.voucher_type.kind is VoucherKind.TIME:
@@ -107,6 +110,9 @@ class VoucherEngine:
         if voucher.voucher_type.kind is VoucherKind.TIME and active:
             self._settle_before_session_change(voucher, at)
         for session in active:
+            if voucher.voucher_type.kind is VoucherKind.TIME:
+                seconds = Decimal(str((at - session.login_at).total_seconds()))
+                session.charged_minutes = int((seconds / Decimal("60")).to_integral_value(rounding=ROUND_CEILING))
             session.close(at, reason)
             self.logs.append(LogEntry(at, "LOGOUT", voucher.voucher_id, session.mac_address, reason))
         self._schedule_cutoff(voucher, at)
