@@ -63,6 +63,7 @@ class Session:
     status: SessionStatus = SessionStatus.ACTIVE
     closed_at: datetime | None = None
     close_reason: str | None = None
+    charged_minutes: int | None = None
     version: int = 0
 
     def close(self, at: datetime, reason: str) -> None:
