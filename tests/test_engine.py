@@ -68,3 +68,22 @@ def test_time_voucher_does_not_consume_balance_while_no_sessions_are_active():
     e.process([ev(EventType.LOGIN,0), ev(EventType.LOGOUT,5), ev(EventType.LOGIN,20), ev(EventType.LOGOUT,25)])
     assert v.remaining == Decimal("50")
     assert v.consumed_device_seconds == Decimal("600")
+
+
+def test_time_session_duration_is_rounded_up_to_whole_minutes():
+    v = make_voucher(); e = VoucherEngine([v])
+    e.process([ev(EventType.LOGIN,0), Event("V-1", EventType.LOGOUT, "AA", BASE + timedelta(seconds=61))])
+    session = e.sessions[("V-1", "AA")]
+    assert session.charged_minutes == 2
+
+def test_time_cutoff_is_recalculated_when_active_device_count_changes():
+    v = make_voucher(); e = VoucherEngine([v])
+    logs = e.process([
+        ev(EventType.LOGIN,0,"AA",seq=0), ev(EventType.LOGIN,0,"BB",seq=1),
+        ev(EventType.USAGE,9,"AA",amount="0.1"), ev(EventType.USAGE,9,"BB",amount="0.1"),
+        ev(EventType.LOGOUT,10,"AA"), ev(EventType.USAGE,18,"BB",amount="0.1"),
+        ev(EventType.USAGE,27,"BB",amount="0.1"), ev(EventType.USAGE,36,"BB",amount="0.1"),
+        ev(EventType.USAGE,45,"BB",amount="0.1"), ev(EventType.LOGOUT,51,"BB"),
+    ])
+    cutoff = next(x for x in logs if x.event == "CUT_OFF")
+    assert cutoff.timestamp == BASE + timedelta(minutes=50)
